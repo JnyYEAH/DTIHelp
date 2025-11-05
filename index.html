@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dress to Impress Guide</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Lucide React icons as inline SVG components
+        const Sparkles = ({ className }) => (
+            <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                <path d="M5 3v4"/>
+                <path d="M19 17v4"/>
+                <path d="M3 5h4"/>
+                <path d="M17 19h4"/>
+            </svg>
+        );
+
+        const Search = ({ className }) => (
+            <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+            </svg>
+        );
+
+        function ThemeHelper() {
+            const [theme, setTheme] = useState('');
+            const [result, setResult] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            const themeDatabase = {
+                'fairy': {
+                    description: 'Fairy theme means dressing as a magical fairy creature with wings, sparkles, and whimsical elements. Think ethereal, magical, and nature-inspired.',
+                    suggestions: ['Flowing dresses or skirts', 'Pastel colors (pink, purple, blue)', 'Wings and flower crowns', 'Glitter and sparkly accessories', 'Nature-inspired jewelry']
+                },
+                'goth': {
+                    description: 'Goth theme is all about dark, edgy fashion with black clothing, dramatic makeup, and alternative style elements.',
+                    suggestions: ['All black outfit', 'Dark makeup and lipstick', 'Chains and studded accessories', 'Platform boots', 'Fishnet stockings or tights']
+                },
+                'preppy': {
+                    description: 'Preppy style is clean, classic, and sophisticated - think country club or elite school vibes.',
+                    suggestions: ['Polo shirts or sweaters', 'Pleated skirts or khakis', 'Pastels or navy/white colors', 'Pearl jewelry', 'Headbands or bows']
+                },
+                'y2k': {
+                    description: 'Y2K (Year 2000) fashion captures the late 90s/early 2000s trends with bright colors, tech-inspired elements, and playful accessories.',
+                    suggestions: ['Low-rise jeans or mini skirts', 'Crop tops', 'Butterfly clips and accessories', 'Platform shoes', 'Bright pink, blue, or silver colors']
+                },
+                'royalty': {
+                    description: 'Royalty theme means dressing like a king, queen, prince, or princess with elegant, regal clothing and crown.',
+                    suggestions: ['Ball gowns or royal robes', 'Crown or tiara', 'Rich colors (gold, purple, red)', 'Fancy jewelry', 'Elegant gloves']
+                },
+                'beach': {
+                    description: 'Beach theme is all about seaside vacation vibes - casual, summery, and ocean-inspired.',
+                    suggestions: ['Swimsuit or bikini', 'Beach cover-up or sundress', 'Flip flops or sandals', 'Sunglasses', 'Tropical colors and patterns']
+                },
+                'halloween': {
+                    description: 'Halloween theme means spooky, creepy, or costume-related outfits for the holiday.',
+                    suggestions: ['Witch, vampire, or ghost costume', 'Orange and black colors', 'Spooky makeup', 'Halloween accessories', 'Creative costume elements']
+                },
+                'wedding': {
+                    description: 'Wedding theme means dressing for a wedding ceremony - either as the bride, groom, or wedding guest.',
+                    suggestions: ['White wedding dress (bride)', 'Formal suit or tux (groom)', 'Elegant guest attire', 'Flowers or bouquet', 'Fancy shoes and jewelry']
+                },
+                'cyberpunk': {
+                    description: 'Cyberpunk is a futuristic, tech-inspired style with neon colors, edgy fashion, and sci-fi elements.',
+                    suggestions: ['Neon colors (pink, blue, green)', 'Tech accessories', 'Futuristic sunglasses', 'Leather or metallic clothing', 'LED or glowing elements']
+                },
+                'vintage': {
+                    description: 'Vintage means dressing in old-fashioned styles from past decades like the 1950s, 60s, or 70s.',
+                    suggestions: ['Retro patterns and prints', '50s poodle skirt or 70s bell-bottoms', 'Classic accessories', 'Vintage hairstyles', 'Muted or classic colors']
+                }
+            };
+
+            const searchTheme = () => {
+                if (!theme.trim()) return;
+                
+                setLoading(true);
+                
+                setTimeout(() => {
+                    const searchTerm = theme.toLowerCase().trim();
+                    let foundTheme = null;
+                    
+                    if (themeDatabase[searchTerm]) {
+                        foundTheme = { ...themeDatabase[searchTerm], name: searchTerm };
+                    } else {
+                        for (const [key, value] of Object.entries(themeDatabase)) {
+                            if (key.includes(searchTerm) || searchTerm.includes(key)) {
+                                foundTheme = { ...value, name: key };
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (!foundTheme) {
+                        foundTheme = {
+                            name: searchTerm,
+                            description: `"${theme}" theme means creating an outfit that represents or is inspired by ${theme}. Think about the colors, style, and accessories that best capture this concept.`,
+                            suggestions: [
+                                'Research what this theme typically looks like',
+                                'Choose appropriate colors for the theme',
+                                'Add matching accessories',
+                                'Consider the mood or feeling of the theme',
+                                'Make sure your outfit clearly shows the theme'
+                            ]
+                        };
+                    }
+                    
+                    setResult(foundTheme);
+                    setLoading(false);
+                }, 500);
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') {
+                    searchTheme();
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4 md:p-8">
+                    <div className="max-w-4xl mx-auto">
+                        <div className="text-center mb-8">
+                            <div className="flex items-center justify-center gap-3 mb-4">
+                                <Sparkles className="w-10 h-10 text-purple-400" />
+                                <h1 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+                                    Dress to Impress Guide
+                                </h1>
+                                <Sparkles className="w-10 h-10 text-pink-400" />
+                            </div>
+                            <p className="text-purple-300 text-lg">
+                                Enter any Dress to Impress theme to learn what it means!
+                            </p>
+                        </div>
+
+                        <div className="bg-slate-800/50 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 shadow-2xl shadow-purple-500/20 mb-8">
+                            <div className="flex gap-3">
+                                <input
+                                    type="text"
+                                    value={theme}
+                                    onChange={(e) => setTheme(e.target.value)}
+                                    onKeyPress={handleKeyPress}
+                                    placeholder="Enter theme (e.g., fairy, goth, preppy)..."
+                                    className="flex-1 bg-slate-900/80 text-white border border-purple-500/50 rounded-xl px-4 py-3 text-lg focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30 placeholder-purple-300/50"
+                                />
+                                <button
+                                    onClick={searchTheme}
+                                    disabled={!theme.trim() || loading}
+                                    className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:from-gray-600 disabled:to-gray-600 text-white font-bold px-8 py-3 rounded-xl transition-all shadow-lg hover:shadow-purple-500/50 flex items-center gap-2 disabled:cursor-not-allowed"
+                                >
+                                    {loading ? (
+                                        <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin" />
+                                    ) : (
+                                        <>
+                                            <Search className="w-5 h-5" />
+                                            Go!
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+
+                        {result && (
+                            <div className="bg-slate-800/50 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 shadow-2xl shadow-purple-500/20">
+                                <h2 className="text-3xl font-bold text-purple-300 mb-4 capitalize flex items-center gap-2">
+                                    <Sparkles className="w-7 h-7" />
+                                    {result.name} Theme
+                                </h2>
+                                
+                                <div className="bg-slate-900/60 rounded-xl p-5 mb-6 border border-purple-400/20">
+                                    <h3 className="text-xl font-semibold text-pink-400 mb-3">What it means:</h3>
+                                    <p className="text-purple-100 text-lg leading-relaxed">
+                                        {result.description}
+                                    </p>
+                                </div>
+
+                                <div className="bg-slate-900/60 rounded-xl p-5 border border-purple-400/20">
+                                    <h3 className="text-xl font-semibold text-pink-400 mb-3">Outfit Ideas:</h3>
+                                    <ul className="space-y-2">
+                                        {result.suggestions.map((suggestion, index) => (
+                                            <li key={index} className="flex items-start gap-3 text-purple-100">
+                                                <span className="text-purple-400 text-xl">✦</span>
+                                                <span className="text-lg">{suggestion}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <div className="mt-6 text-center">
+                                    <button
+                                        onClick={() => setTheme('')}
+                                        className="text-purple-400 hover:text-purple-300 underline text-sm"
+                                    >
+                                        Search another theme
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {!result && (
+                            <div className="bg-slate-800/30 backdrop-blur-sm border border-purple-500/20 rounded-2xl p-6">
+                                <h3 className="text-xl font-semibold text-purple-300 mb-4">Popular Themes:</h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {Object.keys(themeDatabase).map((themeKey) => (
+                                        <button
+                                            key={themeKey}
+                                            onClick={() => {
+                                                setTheme(themeKey);
+                                                setTimeout(() => searchTheme(), 100);
+                                            }}
+                                            className="bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 px-4 py-2 rounded-lg transition-all border border-purple-400/30 hover:border-purple-400/60 capitalize"
+                                        >
+                                            {themeKey}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<ThemeHelper />, document.getElementById('root'));
+    </script>
+</body>
+</html>
